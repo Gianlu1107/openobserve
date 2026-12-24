@@ -1303,6 +1303,7 @@ import {
   computed,
   provide,
   toRef,
+  markRaw,
 } from "vue";
 import { cloneDeep } from "lodash-es";
 import type { ButtonSize } from "@/lib/core/Button/OButton.types";
@@ -2642,12 +2643,11 @@ export default defineComponent({
       (newSpanList) => {
         if (props.mode === "embedded" && newSpanList.length > 0) {
           // spanList is never[] in useTraces state; widen container to accept spans.
-          (searchObj.data.traceDetails as { spanList: unknown[] }).spanList = newSpanList;
+          (searchObj.data.traceDetails as { spanList: unknown[] }).spanList = markRaw(newSpanList);
           updateSelectedServices();
           buildTracesTree();
         }
       },
-      { deep: true },
     );
 
     // Watch for trace ID changes in embedded mode

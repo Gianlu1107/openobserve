@@ -392,7 +392,6 @@ if (config.isCloud == "true") {
 
 export default defineComponent({
   name: "MainLayout",
-  mixins: [mainLayoutMixin],
   components: {
     AppHeader,
     // Async, so its page table and their locale text stay out of the entry chunk.
@@ -1701,11 +1700,20 @@ export default defineComponent({
       return;
     };
 
+    let settingsLoad: { org: string; promise: Promise<void> } | null = null;
+
     // The only place that marks the page ready, so a slower answer for an org the user already left cannot mount it.
     const loadOrgSettingsThenMount = async () => {
       const org = store.state?.selectedOrganization?.identifier;
-      await getOrganizationSettings();
-      if (org === store.state?.selectedOrganization?.identifier) isLoading.value = true;
+      if (org && settingsLoad && settingsLoad.org === org) return settingsLoad.promise;
+      const promise = (async () => {
+        await getOrganizationSettings();
+        if (org === store.state?.selectedOrganization?.identifier) isLoading.value = true;
+      })().finally(() => {
+        if (settingsLoad?.promise === promise) settingsLoad = null;
+      });
+      if (org) settingsLoad = { org, promise };
+      return promise;
     };
 
     /**

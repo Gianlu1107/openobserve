@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import { markRaw } from "vue";
 import { searchState } from "@/composables/useLogs/searchState";
 import { logsUtils } from "@/composables/useLogs/logsUtils";
 import useStreamFields from "@/composables/useLogs/useStreamFields";
@@ -185,26 +186,30 @@ export const useSearchResponseHandler = () => {
     appendResult: boolean = false,
   ) => {
     const hits = response.content?.results?.hits || [];
+    let nextHits: any[];
 
     if (!appendResult) {
       clearCache();
-      searchObj.data.queryResults.hits = hits;
+      nextHits = [...hits];
     } else {
-      searchObj.data.queryResults.hits.push(...hits);
+      nextHits = [...(searchObj.data.queryResults.hits || []), ...hits];
     }
 
     if (
-      searchObj.data.queryResults.hits.length > 0 &&
+      nextHits.length > 0 &&
       store.state.zoConfig.timestamp_column != "" &&
       Object.prototype.hasOwnProperty.call(searchObj.data.queryResults, "order_by_metadata") &&
       searchObj.data.queryResults.order_by_metadata.length > 0
     ) {
       sortResponse(
-        searchObj.data.queryResults.hits,
+        nextHits,
         store.state.zoConfig.timestamp_column,
         searchObj.data.queryResults.order_by_metadata,
       );
     }
+
+    // markRaw prevents Vue from deeply proxying every log hit record.
+    searchObj.data.queryResults.hits = markRaw(nextHits);
 
     refreshPagination(true);
     // An executed query page reuses the schema loaded for its first page.
@@ -352,11 +357,12 @@ export const useSearchResponseHandler = () => {
       zeroFilledTraceId = payload.traceId;
     }
 
-    if (searchObj.data.queryResults.order_by?.toLowerCase() === "desc") {
-      searchObj.data.queryResults.aggs.push(...response.content.results.hits);
-    } else {
-      searchObj.data.queryResults.aggs.unshift(...response.content.results.hits);
-    }
+    const prevAggs = searchObj.data.queryResults.aggs || [];
+    const nextAggs =
+      searchObj.data.queryResults.order_by?.toLowerCase() === "desc"
+        ? [...prevAggs, ...response.content.results.hits]
+        : [...response.content.results.hits, ...prevAggs];
+    searchObj.data.queryResults.aggs = markRaw(nextAggs);
 
     (async () => {
       try {
