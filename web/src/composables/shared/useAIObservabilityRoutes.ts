@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import type { RouteRecordRaw } from "vue-router";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 import { withFeatureGate, type FeatureKey } from "@/utils/enterpriseFeatures";
 import { promptRoutes } from "@/views/AIObservability/promptRoutes";
 import type { IconName } from "@/lib/core/Icon/OIcon.icons";

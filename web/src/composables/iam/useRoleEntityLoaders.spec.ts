@@ -413,8 +413,9 @@ describe("useRoleEntityLoaders - getResourceEntities dispatch", () => {
 
     await Promise.all([getResourceEntities(dfolder as any), getResourceEntities(afolder as any)]);
 
-    expect(dashboardService.list_Folders).toHaveBeenCalledTimes(1);
-    expect(commonService.list_Folders).toHaveBeenCalledTimes(1);
+    expect(commonService.list_Folders).toHaveBeenCalledTimes(2);
+    expect(commonService.list_Folders).toHaveBeenCalledWith(ORG, "dashboards");
+    expect(commonService.list_Folders).toHaveBeenCalledWith(ORG, "alerts");
     const afolderCall = updateResourceEntities.mock.calls.find((call) => call[0] === "afolder");
     expect(afolderCall?.[2].length).toBeGreaterThan(0);
   });
@@ -537,13 +538,13 @@ describe("useRoleEntityLoaders - folder loaders", () => {
 
     await getFolders();
 
-    expect(dashboardService.list_Folders).toHaveBeenCalledWith(ORG);
+    expect(commonService.list_Folders).toHaveBeenCalledWith(ORG, "dashboards");
     expect(updateResourceEntities).toHaveBeenCalledWith(
       "dfolder",
       ["folderId"],
       [
-        { folderId: "default", name: "default" },
-        { folderId: "f1", name: "F1" },
+        { folderId: "default", name: "default", description: "default" },
+        { folderId: "f9", name: "F9" },
       ],
       true,
       "name",
@@ -553,7 +554,7 @@ describe("useRoleEntityLoaders - folder loaders", () => {
 
   it("getFolders does not prepend when the service already returns default", async () => {
     const { getFolders, updateResourceEntities } = setup();
-    vi.mocked(dashboardService.list_Folders).mockResolvedValueOnce({
+    vi.mocked(commonService.list_Folders).mockResolvedValueOnce({
       data: { list: [{ folderId: "default", name: "Default" }] },
     } as any);
 

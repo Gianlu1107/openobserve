@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import config from "@/aws-exports";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 import { withLicenseFeature } from "@/utils/featureGate";
 
 import { aiCategories } from "@/components/ingestion/ai/data";

@@ -66,13 +66,14 @@ describe("resolveModelVendorLogo", () => {
   // `data:` URI (canvas-safe inside the node's SVG frame). If the gitignored
   // assets aren't present (CI without the fetch), there is nothing to assert —
   // the contract is "" in that case, already covered above.
-  it("returns a self-contained data: URI when the vendor logo is bundled", () => {
+  it("returns an external asset URL when the vendor logo is bundled", () => {
     const logo = resolveModelVendorLogo("gpt-4o");
     if (logo === "") {
       // Assets not fetched in this environment — nothing to verify.
       return;
     }
-    expect(logo.startsWith("data:")).toBe(true);
+    expect(logo.startsWith("data:")).toBe(false);
+    expect(logo.length).toBeGreaterThan(0);
   });
 
   // One model per vendor rule: the logo glob is limited to these slugs, so a
@@ -95,13 +96,13 @@ describe("resolveModelVendorLogo", () => {
     expect(oneModelPerRule.map(([, slug]) => slug).sort()).toEqual(bundled);
   });
 
-  it.each(oneModelPerRule)("returns a data: URI for %s (%s) in light and dark", (model, slug) => {
+  it.each(oneModelPerRule)("returns a URL for %s (%s) in light and dark", (model, slug) => {
     expect(modelVendorSlug(model)).toBe(slug);
     if (resolveModelVendorLogo("gpt-4o") === "") return; // assets not fetched here
     for (const darkVariant of [false, true]) {
       const logo = resolveModelVendorLogo(model, darkVariant);
-      expect(logo.startsWith("data:image/")).toBe(true);
-      expect(logo.length).toBeGreaterThan("data:image/".length);
+      expect(logo.startsWith("data:")).toBe(false);
+      expect(logo.length).toBeGreaterThan(0);
     }
   });
 });

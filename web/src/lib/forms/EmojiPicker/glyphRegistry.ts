@@ -32,95 +32,17 @@
 // is what distinguishes a service glyph from a Unicode emoji in the same field.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { Component } from "vue";
-
-// ── Databases & storage ──────────────────────────────────────────────────────
-import Postgresql from "~icons/logos/postgresql";
-import Mysql from "~icons/logos/mysql-icon";
-import MariaDb from "~icons/logos/mariadb-icon";
-import Mongodb from "~icons/logos/mongodb-icon";
+import { defineAsyncComponent, type Component } from "vue";
+import type { LazyGlyphKey } from "./glyphRegistry.lazy";
 import Redis from "~icons/logos/redis";
-import Snowflake from "~icons/logos/snowflake-icon";
-import Cassandra from "~icons/logos/cassandra";
-import DynamoDb from "~icons/logos/aws-dynamodb";
-import Aerospike from "~icons/logos/aerospike-icon";
-import CouchDb from "~icons/logos/couchdb-icon";
-import Sqlite from "~icons/logos/sqlite";
-import Sap from "~icons/logos/sap";
 
-// ── Message queues & streaming ───────────────────────────────────────────────
-import Kafka from "~icons/logos/kafka-icon";
-import RabbitMq from "~icons/logos/rabbitmq-icon";
-import Nats from "~icons/logos/nats-icon";
-import Spark from "~icons/logos/spark";
+let lazyGlyphChunk: Promise<typeof import("./glyphRegistry.lazy")> | null = null;
+const loadLazyGlyphs = () => (lazyGlyphChunk ??= import("./glyphRegistry.lazy"));
 
-// ── Servers & networking ─────────────────────────────────────────────────────
-import Nginx from "~icons/logos/nginx";
-import ApacheHttp from "~icons/logos/apache-http";
-import Cloudflare from "~icons/logos/cloudflare-icon";
+const lazyGlyph = (key: LazyGlyphKey): Component =>
+  defineAsyncComponent(() => loadLazyGlyphs().then((m) => m.lazyGlyphs[key]));
 
-// ── Orchestration & DevOps ───────────────────────────────────────────────────
-import Kubernetes from "~icons/logos/kubernetes";
-import Docker from "~icons/logos/docker-icon";
-import Helm from "~icons/logos/helm";
-import Argo from "~icons/logos/argo-icon";
-import Terraform from "~icons/logos/terraform-icon";
-import Ansible from "~icons/logos/ansible";
-import Jenkins from "~icons/logos/jenkins";
-import GitHubActions from "~icons/logos/github-actions";
-import Vercel from "~icons/logos/vercel-icon";
-import Heroku from "~icons/logos/heroku-icon";
-import Airflow from "~icons/logos/airflow-icon";
-import Vault from "~icons/logos/vault-icon";
-import Consul from "~icons/logos/consul";
-import Linux from "~icons/logos/linux-tux";
-
-// ── Cloud providers ──────────────────────────────────────────────────────────
-import Aws from "~icons/logos/aws";
-import Azure from "~icons/logos/microsoft-azure";
-import Gcp from "~icons/logos/google-cloud";
-
-// ── Observability ────────────────────────────────────────────────────────────
-import Prometheus from "~icons/logos/prometheus";
-import Grafana from "~icons/logos/grafana";
-import OpenTelemetry from "~icons/logos/opentelemetry-icon";
-import Elasticsearch from "~icons/logos/elasticsearch";
-import Logstash from "~icons/logos/logstash";
-import Kibana from "~icons/logos/kibana";
-import OpenSearch from "~icons/logos/opensearch-icon";
-import InfluxDb from "~icons/logos/influxdb-icon";
-import VectorDev from "~icons/logos/vector";
-import Datadog from "~icons/logos/datadog-icon";
-import Sentry from "~icons/logos/sentry-icon";
-
-// ── Languages & frameworks ───────────────────────────────────────────────────
-import Java from "~icons/logos/java";
-import Python from "~icons/logos/python";
-import Rust from "~icons/logos/rust";
-import Go from "~icons/logos/gopher";
-import NodeJs from "~icons/logos/nodejs-icon";
-import DotNet from "~icons/logos/dotnet";
-import FastApi from "~icons/logos/fastapi-icon";
-import TypeScript from "~icons/logos/typescript-icon";
-import React from "~icons/logos/react";
-import VueJs from "~icons/logos/vue";
-import GraphQl from "~icons/logos/graphql";
-
-// ── Delivery, identity & process ─────────────────────────────────────────────
-import GitHub from "~icons/logos/github-icon";
-import GitLab from "~icons/logos/gitlab-icon";
-import Jira from "~icons/logos/jira";
-import Slack from "~icons/logos/slack-icon";
-import PagerDuty from "~icons/logos/pagerduty-icon";
-import Opsgenie from "~icons/logos/opsgenie";
-import Okta from "~icons/logos/okta-icon";
-import OsQuery from "~icons/logos/osquery";
-import GoogleWorkspace from "~icons/logos/google-icon";
-
-// ── Operating systems ────────────────────────────────────────────────────────
-import MacOs from "~icons/logos/apple";
-import Windows from "~icons/logos/microsoft-windows-icon";
-import Curl from "~icons/logos/curl";
+const ArgoGlyph = lazyGlyph("Argo");
 
 // ── Repo assets: services `logos` has no entry for ───────────────────────────
 // These are the same files the Ingestion pages render.
@@ -169,19 +91,19 @@ export type GlyphValue = Component | string;
 
 export const GLYPH_REGISTRY = {
   // Databases & storage
-  postgresql: Postgresql,
-  mysql: Mysql,
-  mariadb: MariaDb,
-  mongodb: Mongodb,
+  postgresql: lazyGlyph("Postgresql"),
+  mysql: lazyGlyph("Mysql"),
+  mariadb: lazyGlyph("MariaDb"),
+  mongodb: lazyGlyph("Mongodb"),
   redis: Redis,
   oracle: oracleUrl,
-  snowflake: Snowflake,
-  cassandra: Cassandra,
-  dynamodb: DynamoDb,
-  aerospike: Aerospike,
-  couchdb: CouchDb,
-  sqlite: Sqlite,
-  saphana: Sap,
+  snowflake: lazyGlyph("Snowflake"),
+  cassandra: lazyGlyph("Cassandra"),
+  dynamodb: lazyGlyph("DynamoDb"),
+  aerospike: lazyGlyph("Aerospike"),
+  couchdb: lazyGlyph("CouchDb"),
+  sqlite: lazyGlyph("Sqlite"),
+  saphana: lazyGlyph("Sap"),
   sqlserver: sqlserverUrl,
   zookeeper: zookeeperUrl,
   databricks: databricksUrl,
@@ -189,15 +111,15 @@ export const GLYPH_REGISTRY = {
   documentdb: documentdbUrl,
 
   // Message queues & streaming
-  kafka: Kafka,
-  rabbitmq: RabbitMq,
-  nats: Nats,
-  spark: Spark,
+  kafka: lazyGlyph("Kafka"),
+  rabbitmq: lazyGlyph("RabbitMq"),
+  nats: lazyGlyph("Nats"),
+  spark: lazyGlyph("Spark"),
 
   // Servers & networking
-  nginx: Nginx,
-  apache: ApacheHttp,
-  cloudflare: Cloudflare,
+  nginx: lazyGlyph("Nginx"),
+  apache: lazyGlyph("ApacheHttp"),
+  cloudflare: lazyGlyph("Cloudflare"),
   iis: iisUrl,
   splunk: splunkUrl,
   syslog: syslogUrl,
@@ -208,49 +130,49 @@ export const GLYPH_REGISTRY = {
   openvpn: openvpnUrl,
 
   // Orchestration & DevOps
-  kubernetes: Kubernetes,
-  docker: Docker,
-  helm: Helm,
-  argo: Argo,
-  terraform: Terraform,
-  ansible: Ansible,
-  jenkins: Jenkins,
-  githubactions: GitHubActions,
+  kubernetes: lazyGlyph("Kubernetes"),
+  docker: lazyGlyph("Docker"),
+  helm: lazyGlyph("Helm"),
+  argo: ArgoGlyph,
+  terraform: lazyGlyph("Terraform"),
+  ansible: lazyGlyph("Ansible"),
+  jenkins: lazyGlyph("Jenkins"),
+  githubactions: lazyGlyph("GitHubActions"),
   circleci: circleciUrl,
   buildkite: buildkiteUrl,
   azuredevops: azureDevopsUrl,
-  argocd: Argo,
-  argorollouts: Argo,
-  argoworkflows: Argo,
+  argocd: ArgoGlyph,
+  argorollouts: ArgoGlyph,
+  argoworkflows: ArgoGlyph,
   fluxcd: fluxUrl,
   tekton: tektonUrl,
-  vercel: Vercel,
-  heroku: Heroku,
-  airflow: Airflow,
+  vercel: lazyGlyph("Vercel"),
+  heroku: lazyGlyph("Heroku"),
+  airflow: lazyGlyph("Airflow"),
   airbyte: airbyteUrl,
-  vault: Vault,
-  consul: Consul,
-  linux: Linux,
+  vault: lazyGlyph("Vault"),
+  consul: lazyGlyph("Consul"),
+  linux: lazyGlyph("Linux"),
 
   // Cloud providers
-  aws: Aws,
-  azure: Azure,
-  gcp: Gcp,
+  aws: lazyGlyph("Aws"),
+  azure: lazyGlyph("Azure"),
+  gcp: lazyGlyph("Gcp"),
   cloudwatch: cloudwatchUrl,
   kinesis: kinesisUrl,
 
   // Observability
-  prometheus: Prometheus,
-  grafana: Grafana,
-  opentelemetry: OpenTelemetry,
-  elasticsearch: Elasticsearch,
-  logstash: Logstash,
-  kibana: Kibana,
-  opensearch: OpenSearch,
-  influxdb: InfluxDb,
-  vector: VectorDev,
-  datadog: Datadog,
-  sentry: Sentry,
+  prometheus: lazyGlyph("Prometheus"),
+  grafana: lazyGlyph("Grafana"),
+  opentelemetry: lazyGlyph("OpenTelemetry"),
+  elasticsearch: lazyGlyph("Elasticsearch"),
+  logstash: lazyGlyph("Logstash"),
+  kibana: lazyGlyph("Kibana"),
+  opensearch: lazyGlyph("OpenSearch"),
+  influxdb: lazyGlyph("InfluxDb"),
+  vector: lazyGlyph("VectorDev"),
+  datadog: lazyGlyph("Datadog"),
+  sentry: lazyGlyph("Sentry"),
   fluentd: fluentdUrl,
   fluentbit: fluentbitUrl,
   telegraf: telegrafUrl,
@@ -264,36 +186,36 @@ export const GLYPH_REGISTRY = {
   vmware: vmwareUrl,
 
   // Languages & frameworks
-  java: Java,
-  python: Python,
-  rust: Rust,
-  go: Go,
-  nodejs: NodeJs,
-  dotnet: DotNet,
-  fastapi: FastApi,
-  typescript: TypeScript,
-  react: React,
-  vue: VueJs,
-  graphql: GraphQl,
+  java: lazyGlyph("Java"),
+  python: lazyGlyph("Python"),
+  rust: lazyGlyph("Rust"),
+  go: lazyGlyph("Go"),
+  nodejs: lazyGlyph("NodeJs"),
+  dotnet: lazyGlyph("DotNet"),
+  fastapi: lazyGlyph("FastApi"),
+  typescript: lazyGlyph("TypeScript"),
+  react: lazyGlyph("React"),
+  vue: lazyGlyph("VueJs"),
+  graphql: lazyGlyph("GraphQl"),
 
   // Delivery, identity & process
-  github: GitHub,
-  gitlab: GitLab,
-  jira: Jira,
-  slack: Slack,
-  pagerduty: PagerDuty,
-  opsgenie: Opsgenie,
-  okta: Okta,
-  osquery: OsQuery,
+  github: lazyGlyph("GitHub"),
+  gitlab: lazyGlyph("GitLab"),
+  jira: lazyGlyph("Jira"),
+  slack: lazyGlyph("Slack"),
+  pagerduty: lazyGlyph("PagerDuty"),
+  opsgenie: lazyGlyph("Opsgenie"),
+  okta: lazyGlyph("Okta"),
+  osquery: lazyGlyph("OsQuery"),
   falco: falcoUrl,
   jumpcloud: jumpcloudUrl,
-  googleworkspace: GoogleWorkspace,
+  googleworkspace: lazyGlyph("GoogleWorkspace"),
   office365: office365Url,
 
   // Operating systems & transports (linux sits under Orchestration above)
-  macos: MacOs,
-  windows: Windows,
-  curl: Curl,
+  macos: lazyGlyph("MacOs"),
+  windows: lazyGlyph("Windows"),
+  curl: lazyGlyph("Curl"),
 } as const satisfies Record<string, GlyphValue>;
 
 // ─────────────────────────────────────────────────────────────────────────────

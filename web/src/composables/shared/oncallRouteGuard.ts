@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import store from "@/stores";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 import { featureState } from "@/utils/featureGate";
 
 /** Redirects home only on an explicit `oncall_enabled: false`, since a cold load has not read /config yet. */

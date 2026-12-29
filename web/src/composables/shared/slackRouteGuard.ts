@@ -15,7 +15,7 @@
 
 import store from "@/stores";
 import { buildFeatureGateContext, checkFeatureAccess } from "@/utils/enterpriseFeatures";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 
 /** Sends Settings › Slack to General unless Slack can be on; a cold load has not read /config yet, so only an explicit `false` redirects. */
 export const slackRouteGuard = (to: any, from: any, next: any) => {

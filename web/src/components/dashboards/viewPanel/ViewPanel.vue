@@ -38,7 +38,7 @@
         <HistogramIntervalDropDown
           v-if="!promqlMode && histogramFields.length"
           v-model="histogramInterval"
-          class="hover:bg-interactive-hover-bg h-7.5 w-37.5 transition-all duration-200"
+          class="hover:bg-interactive-hover-bg h-7.5 w-37.5 transition-colors duration-200"
           data-test="dashboard-viewpanel-histogram-interval-dropdown"
         />
 
@@ -46,7 +46,7 @@
           :model-value="pickedDate ?? selectedDate"
           :auto-apply-dashboard="true"
           ref="dateTimePickerRef"
-          class="hover:bg-interactive-hover-bg h-7.5 min-h-7.5 transition-all duration-200"
+          class="hover:bg-interactive-hover-bg h-7.5 min-h-7.5 transition-colors duration-200"
           data-test="dashboard-viewpanel-date-time-picker"
           :disable="disable"
           calendar-presets
@@ -60,7 +60,7 @@
           trigger
           :min-refresh-interval="store.state?.zoConfig?.min_auto_refresh_interval || 5"
           @trigger="refreshData"
-          class="hover:bg-interactive-hover-bg h-7.5 transition-all duration-200"
+          class="hover:bg-interactive-hover-bg h-7.5 transition-colors duration-200"
           data-test="dashboard-viewpanel-refresh-interval"
         />
         <OButtonGroup class="shrink-0">

@@ -46,6 +46,9 @@ vi.mock("@/aws-exports", () => {
 });
 
 // Mock routeGuard and local storage helpers
+vi.mock("@/utils/auth", () => ({
+  routeGuard: vi.fn((to, from, next) => next()),
+}));
 vi.mock("@/utils/zincutils", () => ({
   routeGuard: vi.fn((to, from, next) => next()),
   useLocalOrganization: vi.fn(() => null),
@@ -528,7 +531,7 @@ describe("useEnterpriseRoutes.ts", () => {
   describe("Route Guard Functionality", () => {
     // Test 40: Should call routeGuard for iam route
     it("should call routeGuard for iam route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
 
@@ -542,7 +545,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 41: Should call routeGuard for users route
     it("should call routeGuard for users route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const usersRoute = iamRoute.children.find((child: any) => child.name === "users");
@@ -557,7 +560,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 42: Should call routeGuard for serviceAccounts route
     it("should call routeGuard for serviceAccounts route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const serviceAccountsRoute = iamRoute.children.find(
@@ -574,7 +577,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 43: Should call routeGuard for organizations route
     it("should call routeGuard for organizations route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const organizationsRoute = iamRoute.children.find(
@@ -604,7 +607,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 45: Should call routeGuard for groups route
     it("should call routeGuard for groups route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const groupsRoute = iamRoute.children.find((child: any) => child.name === "groups");
@@ -619,7 +622,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 46: Should call routeGuard for editGroup route
     it("should call routeGuard for editGroup route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const editGroupRoute = iamRoute.children.find((child: any) => child.name === "editGroup");
@@ -634,7 +637,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 47: Should call routeGuard for roles route
     it("should call routeGuard for roles route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const rolesRoute = iamRoute.children.find((child: any) => child.name === "roles");
@@ -649,7 +652,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 48: Should call routeGuard for editRole route
     it("should call routeGuard for editRole route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const editRoleRoute = iamRoute.children.find((child: any) => child.name === "editRole");
@@ -664,7 +667,7 @@ describe("useEnterpriseRoutes.ts", () => {
 
     // Test 49: Should call routeGuard for quota route
     it("should call routeGuard for quota route", async () => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const quotaRoute = iamRoute.children.find((child: any) => child.name === "quota");
@@ -682,7 +685,7 @@ describe("useEnterpriseRoutes.ts", () => {
     // the locked page; it must reach routeGuard like any other visit.
     it("still calls routeGuard for groups when rbac_enabled hasn't loaded yet", async () => {
       store.state.zoConfig = {};
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const routes = useEnterpriseRoutes();
       const iamRoute = routes.find((route: any) => route.name === "iam");
       const groupsRoute = iamRoute.children.find((child: any) => child.name === "groups");
@@ -799,7 +802,7 @@ describe("useEnterpriseRoutes.ts", () => {
         { synthetics_enabled: false, synthetics_private_locations_enabled: false },
       ],
     ])("lets a locked %s through to its own page", async (name, flags) => {
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const feature = find(useEnterpriseRoutes(), name).meta.licenseFeature;
       store.state.zoConfig = { ...flags, features: { [feature]: "locked" } };
       const next = vi.fn();
@@ -856,7 +859,7 @@ describe("useEnterpriseRoutes.ts", () => {
     it("lets an enterprise build through to the page", async () => {
       config.isEnterprise = "true";
       store.state.zoConfig = {};
-      const { routeGuard } = await import("@/utils/zincutils");
+      const { routeGuard } = await import("@/utils/auth");
       const next = vi.fn();
       find(useEnterpriseRoutes(), "synthetic-private-location").beforeEnter(to, {}, next);
       expect(routeGuard).toHaveBeenCalled();

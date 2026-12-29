@@ -1048,6 +1048,16 @@ const onAnomalyEndMute = async () => {
 };
 
 let detailGeneration = 0;
+let detailController: AbortController | null = null;
+const resetDetailController = () => {
+  detailController?.abort();
+  detailController = new AbortController();
+  return detailController.signal;
+};
+const activeDetailSignal = () => {
+  detailController ??= new AbortController();
+  return detailController.signal;
+};
 const captureDetailRequest = () => ({
   generation: detailGeneration,
   org: orgId.value,
@@ -1063,11 +1073,14 @@ const isCurrentDetailRequest = (request: ReturnType<typeof captureDetailRequest>
   request.subject === store.state.userInfo?.email;
 onBeforeUnmount(() => {
   detailGeneration++;
+  detailController?.abort();
+  detailController = null;
   anomalyMuteActions.resetExtendUntil();
 });
 
 const fetchAlert = async () => {
   if (!orgId.value || !alertId.value) return;
+  const signal = resetDetailController();
   const request = captureDetailRequest();
   const recentScope = captureRecentVisitScope();
   const recentId = request.id;
@@ -1077,8 +1090,9 @@ const fetchAlert = async () => {
       request.org,
       request.id,
       request.folder || undefined,
+      { signal },
     );
-    if (!isCurrentDetailRequest(request)) return;
+    if (signal.aborted || !isCurrentDetailRequest(request)) return;
     alert.value = res.data;
     loadFailure.value = res.data ? null : "not-found";
     if (res.data)
@@ -1107,15 +1121,16 @@ const fetchAlert = async () => {
 
 const fetchGroups = async () => {
   if (!orgId.value || !alertId.value) return;
+  const signal = activeDetailSignal();
   const request = captureDetailRequest();
   loadingGroups.value = true;
   try {
-    const res = await alertsService.list_groups(request.org, request.id);
-    if (!isCurrentDetailRequest(request)) return;
+    const res = await alertsService.list_groups(request.org, request.id, { signal });
+    if (signal.aborted || !isCurrentDetailRequest(request)) return;
     groupData.value = res.data;
     groupsLoadError.value = false;
   } catch {
-    if (!isCurrentDetailRequest(request)) return;
+    if (signal.aborted || !isCurrentDetailRequest(request)) return;
     groupData.value = null;
     groupsLoadError.value = true;
   } finally {
@@ -1125,6 +1140,7 @@ const fetchGroups = async () => {
 
 const fetchTransitions = async () => {
   if (!orgId.value || !alertId.value) return;
+  const signal = activeDetailSignal();
   const request = captureDetailRequest();
   loadingTransitions.value = true;
   try {
@@ -1132,8 +1148,10 @@ const fetchTransitions = async () => {
       request.org,
       request.id,
       historyGroupFilter.value?.group_key,
+      100,
+      { signal },
     );
-    if (!isCurrentDetailRequest(request)) return;
+    if (signal.aborted || !isCurrentDetailRequest(request)) return;
     const list: AlertGroupTransition[] = res.data?.list || [];
     // A simple alert's history is the rollup row, whose group_key is "".
     // The backend cannot be asked for it directly — an empty group_key query

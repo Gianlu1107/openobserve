@@ -16,12 +16,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import config from "@/aws-exports";
 import store from "@/stores";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 import { slackRouteGuard } from "./slackRouteGuard";
 
 vi.mock("@/aws-exports", () => ({ default: { isEnterprise: "true", isCloud: "false" } }));
 vi.mock("@/stores", () => ({ default: { state: { zoConfig: {} as Record<string, unknown> } } }));
-vi.mock("@/utils/zincutils", () => ({ routeGuard: vi.fn() }));
+vi.mock("@/utils/auth", () => ({ routeGuard: vi.fn() }));
 
 const to = { query: { org_identifier: "acme" } };
 const toGeneral = { name: "general", query: { org_identifier: "acme" } };

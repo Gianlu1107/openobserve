@@ -60,7 +60,7 @@ export function useTableVirtualization(options: VirtualizationOptions) {
     scrollMargin = 0,
     rowHeight = 24,
     expandedRowHeights,
-    overscan = 100,
+    overscan = 15,
     dynamicRowHeight,
     includeExpansionRow,
     preserveScrollOffsetOnRowResize,

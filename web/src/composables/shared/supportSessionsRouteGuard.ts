@@ -14,7 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import store from "@/stores";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 
 /** Sends Settings › Support sessions to General while the server has them off; a cold load has not read /config yet, so only an explicit `false` redirects. */
 export const supportSessionsRouteGuard = (to: any, from: any, next: any) => {

@@ -16,7 +16,7 @@ import { ref, watch, type InjectionKey, type Ref } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
 import { queryClient } from "@/composables/query/queryClient";
-import { streamPageQuery, streamProbeQuery, STREAM_PROBE_PAGE } from "@/services/stream.queries";
+import { streamPageQuery, STREAM_PROBE_PAGE } from "@/services/stream.queries";
 import analytics from "@/services/product_analytics";
 import {
   USER_DATA_STREAM_TYPES,
@@ -130,13 +130,13 @@ export function detectedStream(org: string): DetectedStream | undefined {
   return seen;
 }
 
-/** Whether the org holds a user stream, read with the notice's own bounded probes; null when a read fails. */
+/** Whether the org holds a user stream, read with bounded probes; null when a read fails. */
 export async function orgHasUserStreams(orgId: string): Promise<boolean | null> {
-  for (const type of USER_DATA_STREAM_TYPES) {
-    const users = await userStreamsOfType(orgId, type);
-    if (users === null) return null;
-    if (users.length) return true;
-  }
+  const results = await Promise.all(
+    USER_DATA_STREAM_TYPES.map((type) => userStreamsOfType(orgId, type)),
+  );
+  if (results.some((users) => users && users.length > 0)) return true;
+  if (results.some((users) => users === null)) return null;
   return false;
 }
 
@@ -165,11 +165,7 @@ const userStreamsOfType = async (
   orgId: string,
   type: UserDataStreamType,
 ): Promise<ListedStream[] | null> => {
-  const total = await queryClient
-    .fetchQuery(streamProbeQuery(orgId, type))
-    .then((r) => r.total)
-    .catch(() => null);
-  if (total === null) return null;
+  let total = Infinity;
   for (let page = 0; page < MAX_PAGES_PER_TYPE && page * STREAM_PROBE_PAGE < total; page++) {
     const res = await queryClient
       .fetchQuery(
@@ -180,8 +176,10 @@ const userStreamsOfType = async (
       )
       .catch(() => null);
     if (!res || !Array.isArray(res.list)) return null;
+    total = Number(res.total ?? res.list.length);
     const users = (res.list as ListedStream[]).filter((s) => isUserDataStream(s, type));
     if (users.length) return users;
+    if (res.list.length < STREAM_PROBE_PAGE) break;
   }
   return [];
 };
@@ -210,13 +208,11 @@ export function useFirstDataNotice(
   };
 
   const probeUserStreams = async (orgId: string): Promise<FirstDataStream[] | null> => {
-    const found: FirstDataStream[] = [];
-    for (const type of USER_DATA_STREAM_TYPES) {
-      const users = await userStreamsOfType(orgId, type);
-      if (users === null) return null;
-      found.push(...users.map(toFirstDataStream));
-    }
-    return found;
+    const results = await Promise.all(
+      USER_DATA_STREAM_TYPES.map((type) => userStreamsOfType(orgId, type)),
+    );
+    if (results.some((users) => users === null)) return null;
+    return results.flatMap((users) => (users ?? []).map(toFirstDataStream));
   };
 
   const evaluate = async (orgId: string, source: FirstDataStream[] | null) => {

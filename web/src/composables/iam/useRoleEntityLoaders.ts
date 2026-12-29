@@ -19,6 +19,7 @@ import { destinationsQuery } from "@/services/alert_destination.queries";
 import { aiToolsetsQuery } from "@/services/ai_toolsets.queries";
 import { secretsListQuery } from "@/services/secrets.queries";
 import { templatesQuery } from "@/services/alert_templates.queries";
+import { foldersQuery } from "@/services/common.queries";
 import pipelineService from "@/services/pipelines";
 import alertService from "@/services/alerts";
 import reportService from "@/services/reports";
@@ -258,24 +259,11 @@ export const useRoleEntityLoaders = (deps: LoaderDeps) => {
   };
 
   const getFolders = async () => {
-    const folders: any = await dashboardService.list_Folders(
-      store.state.selectedOrganization.identifier,
+    const list = await queryClient.fetchQuery(
+      foldersQuery(store.state.selectedOrganization.identifier, "dashboards"),
     );
 
-    let isDefaultPresent = folders.data.list.find((folder: any) => folder.folderId === "default");
-
-    if (!isDefaultPresent) {
-      folders.data.list.unshift({ folderId: "default", name: "default" });
-    }
-
-    updateResourceEntities(
-      "dfolder",
-      ["folderId"],
-      [...folders.data.list],
-      true,
-      "name",
-      "dashboard",
-    );
+    updateResourceEntities("dfolder", ["folderId"], [...list], true, "name", "dashboard");
     return new Promise((resolve) => {
       resolve(true);
     });

@@ -376,6 +376,7 @@ const actionMatches = computed<Entry[]>(() =>
 const actionEntries = computed(() => (filtering.value ? [] : actionMatches.value));
 const FOLDERS_PER_MODULE = 3;
 const FOLDER_ROW_CAP = 8;
+const FOLDER_QUERY_DEBOUNCE_MS = 150;
 // A module's folders are offered only where its list page is listed, unlocked and in this org.
 const folderHosts = computed(() =>
   FOLDER_MODULES.flatMap((module) => {
@@ -383,8 +384,37 @@ const folderHosts = computed(() =>
     return host && !host.locked && !host.licenseLocked && !host.metaOrg ? [{ module, host }] : [];
   }),
 );
+const folderQueryReady = ref(false);
+let folderQueryTimer: ReturnType<typeof setTimeout> | undefined;
+const clearFolderQueryTimer = () => {
+  if (folderQueryTimer !== undefined) clearTimeout(folderQueryTimer);
+  folderQueryTimer = undefined;
+};
+watch(
+  [() => props.open, () => query.value.trim(), asking, filtering],
+  ([open, trimmed, isAsking, isFiltering]) => {
+    clearFolderQueryTimer();
+    if (!open || !trimmed || isAsking || isFiltering) {
+      folderQueryReady.value = false;
+      return;
+    }
+    if (folderQueryReady.value) return;
+    folderQueryTimer = setTimeout(() => {
+      folderQueryTimer = undefined;
+      folderQueryReady.value = true;
+    }, FOLDER_QUERY_DEBOUNCE_MS);
+  },
+  { immediate: true },
+);
+onScopeDispose(clearFolderQueryTimer);
 const foldersWanted = computed(
-  () => props.open && !!org.value && !!query.value.trim() && !asking.value && !filtering.value,
+  () =>
+    props.open &&
+    !!org.value &&
+    !!query.value.trim() &&
+    folderQueryReady.value &&
+    !asking.value &&
+    !filtering.value,
 );
 const folderAnswers = useQueries({
   queries: () =>

@@ -201,10 +201,7 @@
 
 /* Thin ring cut around a glyph so it stays legible when it overlaps another icon. */
 @utility lock-halo {
-  filter: drop-shadow(0.09375rem 0 0 var(--color-surface-chrome-deeper))
-    drop-shadow(-0.09375rem 0 0 var(--color-surface-chrome-deeper))
-    drop-shadow(0 0.09375rem 0 var(--color-surface-chrome-deeper))
-    drop-shadow(0 -0.09375rem 0 var(--color-surface-chrome-deeper));
+  filter: drop-shadow(0 0 0.09375rem var(--color-surface-chrome-deeper));
 }
 
 /* Bare amber lock glyph, no container: the one look for every lock icon. */

@@ -81,6 +81,8 @@ const props = defineProps<{
   pivotMerge?: { hideContent: boolean; hideBorder: boolean } | null;
   /** Opt-in: the hover toolbar also opens on focus, with a roving tab stop and a touch kebab. */
   focusToolbar?: boolean;
+  /** Passed by OTableBodyRow to avoid calling row.getVisibleCells() inside every cell. */
+  isFirstVisibleCell?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -575,7 +577,9 @@ const TOOLBAR_CONTROLS =
 
 const focusCtx = inject(OTableFocusToolbarKey, null);
 const focusToolbarOn = computed(() => !!props.focusToolbar || !!focusCtx?.enabled.value);
-const isFirstVisibleCell = computed(() => props.row.getVisibleCells()[0]?.id === props.cell.id);
+const isFirstVisibleCell = computed(
+  () => props.isFirstVisibleCell ?? props.row.getVisibleCells()[0]?.id === props.cell.id,
+);
 // The touch kebab in the row's first cell; a v-for, not a v-if, so an empty list leaves the default render byte-identical.
 const rowMenus = computed(() =>
   focusToolbarOn.value && hasCellActions.value && isFirstVisibleCell.value ? [props.cell.id] : [],

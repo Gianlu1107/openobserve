@@ -282,7 +282,7 @@ const alerts = {
     org_identifier: string,
     alert_id: string,
     folder_id?: any,
-    options?: { silentForbidden?: boolean },
+    options?: { silentForbidden?: boolean; signal?: AbortSignal },
   ) => {
     // A teardown-time watcher can reach here with no id; that must not become
     // a GET /alerts/undefined on the wire.
@@ -444,8 +444,9 @@ const alerts = {
   // GET /api/v2/{org}/alerts/{id}/groups — per-group states of a multi-alert,
   // most severe first, plus the PRE-cap counts the "N of M firing" chip needs.
   // Empty list for alerts that have not opted in to per-group evaluation.
-  list_groups: (org_identifier: string, alert_id: string) => {
-    return http().get(`/api/v2/${org_identifier}/alerts/${alert_id}/groups`);
+  list_groups: (org_identifier: string, alert_id: string, options?: { signal?: AbortSignal }) => {
+    const url = `/api/v2/${org_identifier}/alerts/${alert_id}/groups`;
+    return options?.signal ? http().get(url, { signal: options.signal }) : http().get(url);
   },
   // GET /api/v2/{org}/alerts/{id}/groups/transitions — per-group level history
   // (M-8). Reads the durable transitions table, not the triggers stream, so
@@ -455,13 +456,13 @@ const alerts = {
     alert_id: string,
     group_key?: string,
     limit = 100,
+    options?: { signal?: AbortSignal },
   ) => {
     const params = new URLSearchParams();
     if (group_key) params.append("group_key", group_key);
     params.append("limit", String(limit));
-    return http().get(
-      `/api/v2/${org_identifier}/alerts/${alert_id}/groups/transitions?${params.toString()}`,
-    );
+    const url = `/api/v2/${org_identifier}/alerts/${alert_id}/groups/transitions?${params.toString()}`;
+    return options?.signal ? http().get(url, { signal: options.signal }) : http().get(url);
   },
   ackAlert: (org: string, alertId: string, body: AckAlertRequest, folder?: string) =>
     http().post<AckAlertResponse>(`${alertPath(org, alertId)}/ack`, body, inFolder(folder)),

@@ -456,7 +456,7 @@ function getIcon(data: NodeData | undefined, ioType: string | undefined) {
           role="button"
           tabindex="0"
           :aria-label="getNodeErrorInfo || t('common.errorOccurred')"
-          class="bg-status-negative focus-visible:ring-accent error-badge shadow-status-negative/50 absolute -top-3 -right-3 z-15 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border-2 border-white shadow-sm transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none"
+          class="bg-status-negative focus-visible:ring-accent error-badge shadow-status-negative/50 absolute -top-3 -right-3 z-15 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border-2 border-white shadow-sm transition-colors duration-200 focus-visible:ring-2 focus-visible:outline-none"
           @click.stop="navigateToFunction(data.name)"
           @keydown.enter.self.prevent="navigateToFunction(data.name)"
           @keydown.space.self.prevent="navigateToFunction(data.name)"
@@ -481,7 +481,7 @@ function getIcon(data: NodeData | undefined, ioType: string | undefined) {
         <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/mouse-events-have-key-events -- hover only keeps the buttons on screen; focus inside the node does the same -->
         <div
           v-show="showButtons"
-          class="node-action-buttons absolute -top-7.5 right-0 z-10 flex gap-1.5 px-1.25 pt-1.25 pb-2.5 transition-all duration-300"
+          class="node-action-buttons absolute -top-7.5 right-0 z-10 flex gap-1.5 px-1.25 pt-1.25 pb-2.5 transition-opacity duration-300"
           :data-test="`pipeline-node-${io_type}-actions`"
           :style="{ '--node-color': getNodeColor(io_type) }"
           @mouseenter="handleActionButtonsEnter"
@@ -491,7 +491,7 @@ function getIcon(data: NodeData | undefined, ioType: string | undefined) {
             variant="ghost"
             size="icon"
             @click.stop="deleteNode(id)"
-            class="rounded-default! bg-surface-overlay/95! node-action-btn delete-btn h-5! w-5! min-w-5! border! border-(--node-color)! p-0! text-(--node-color)! transition-all! duration-200!"
+            class="rounded-default! bg-surface-overlay/95! node-action-btn delete-btn h-5! w-5! min-w-5! border! border-(--node-color)! p-0! text-(--node-color)! transition-colors! duration-200!"
             :data-test="`pipeline-node-${io_type}-delete-btn`"
           >
             <OIcon name="delete" size="sm" />

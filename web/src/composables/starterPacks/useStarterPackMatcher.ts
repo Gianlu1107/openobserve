@@ -230,13 +230,33 @@ export function useStarterPackMatcher(
     return { next: arriving ? "waiting" : "none", seen: [], found, types };
   };
 
+  let missedWhileHidden = false;
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "visible" && missedWhileHidden && !stopped) {
+      missedWhileHidden = false;
+      void check();
+    }
+  };
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onVisibilityChange);
+  }
+
   const schedule = () => {
     if (!poll || stopped || state.value === "matched") return;
-    timer = setTimeout(() => void check(), MATCH_POLL_MS);
+    timer = setTimeout(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        missedWhileHidden = true;
+        return;
+      }
+      void check();
+    }, MATCH_POLL_MS);
   };
 
   async function check() {
     clearTimeout(timer);
+    missedWhileHidden = false;
     generation += 1;
     const run = generation;
     try {
@@ -276,8 +296,12 @@ export function useStarterPackMatcher(
 
   const stop = () => {
     stopped = true;
+    missedWhileHidden = false;
     generation += 1;
     clearTimeout(timer);
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    }
     if (clusterTrace) {
       cancelStreamQueryBasedOnRequestId({ trace_id: clusterTrace, org_id: org });
     }

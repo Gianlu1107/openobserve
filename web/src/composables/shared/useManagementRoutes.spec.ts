@@ -17,7 +17,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import useManagementRoutes from "./useManagementRoutes";
 import { featureState, routeLockedFeature } from "@/utils/featureGate";
 import config from "@/aws-exports";
-import { routeGuard } from "@/utils/zincutils";
+import { routeGuard } from "@/utils/auth";
 import enLocale from "@/locales/languages/en-US.json";
 import store from "@/stores";
 
@@ -44,7 +44,7 @@ vi.mock("@/stores", () => ({
 }));
 
 // Mock the routeGuard function
-vi.mock("@/utils/zincutils", () => ({
+vi.mock("@/utils/auth", () => ({
   routeGuard: vi.fn(),
 }));
 

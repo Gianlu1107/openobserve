@@ -304,6 +304,7 @@ describe("AlertDetail — route reuse", () => {
       expect.anything(),
       "slow-alert",
       undefined,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     vi.mocked(alertsService.get_by_alert_id).mockResolvedValueOnce({
       data: { ...makeSimpleAlert(), id: "new-alert", name: "New alert" },
@@ -487,7 +488,11 @@ describe("AlertDetail — History tab", () => {
     it("defaults to the groups tab and fetches groups", async () => {
       wrapper = await mountView({ alert: makeMultiAlert() });
       expect(wrapper.find('[data-otab-name="groups"]').exists()).toBe(true);
-      expect(alertsService.list_groups).toHaveBeenCalledWith("default", "alert-1");
+      expect(alertsService.list_groups).toHaveBeenCalledWith(
+        "default",
+        "alert-1",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
       const table = wrapper.findComponent({ name: "AlertGroupsTable" });
       expect(table.props("loadError")).toBe(false);
     });
@@ -662,6 +667,7 @@ describe("AlertDetail — History tab", () => {
         expect.anything(),
         expect.anything(),
         "team-a",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
 

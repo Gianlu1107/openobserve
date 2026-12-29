@@ -22,7 +22,7 @@ vi.mock("@/aws-exports", () => ({
   },
 }));
 
-vi.mock("@/utils/zincutils", () => ({
+vi.mock("@/utils/auth", () => ({
   routeGuard: vi.fn((to, from, next) => next()),
 }));
 

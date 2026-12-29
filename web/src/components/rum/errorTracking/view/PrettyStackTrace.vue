@@ -139,7 +139,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             :aria-expanded="
               stackTrace.stack[0].source_info ? isFrameExpanded(traceIndex, 0) : undefined
             "
-            class="frame-header hover:bg-surface-subtle focus-visible:ring-accent cursor-pointer !px-4 px-3 !py-3 py-2 transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            class="frame-header hover:bg-surface-subtle focus-visible:ring-accent cursor-pointer !px-4 px-3 !py-3 py-2 transition-colors duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             @click="toggleFrame(traceIndex, 0)"
             @keydown.enter.self.prevent="toggleFrame(traceIndex, 0)"
             @keydown.space.self.prevent="toggleFrame(traceIndex, 0)"
@@ -219,7 +219,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             v-if="!expandedTraces[traceIndex]"
             role="button"
             tabindex="0"
-            class="show-more-button hover:bg-surface-subtle focus-visible:ring-accent flex cursor-pointer items-center gap-1.5 !px-4 px-3 !py-2.5 py-2 text-xs font-medium transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            class="show-more-button hover:bg-surface-subtle focus-visible:ring-accent flex cursor-pointer items-center gap-1.5 !px-4 px-3 !py-2.5 py-2 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             :style="{ 'border-top': `1px solid ${borderColor}` }"
             @click="showFrames(traceIndex)"
             @keydown.enter.self.prevent="showFrames(traceIndex)"
@@ -249,7 +249,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 :aria-expanded="
                   frame.source_info ? isFrameExpanded(traceIndex, frameIndex + 1) : undefined
                 "
-                class="collapsed-frame-header hover:bg-surface-subtle focus-visible:ring-accent cursor-pointer !px-4 px-3 !py-2.5 py-1 transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                class="collapsed-frame-header hover:bg-surface-subtle focus-visible:ring-accent cursor-pointer !px-4 px-3 !py-2.5 py-1 transition-colors duration-200 ease-in-out focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                 :style="{ 'background-color': backgroundColor }"
                 @click="toggleFrame(traceIndex, frameIndex + 1)"
                 @keydown.enter.self.prevent="toggleFrame(traceIndex, frameIndex + 1)"

@@ -369,12 +369,10 @@ export function createTreeVisualizationEngine() {
     const tooltipEl = document.createElement("div");
 
     // Exact styling from Service Graph implementation
-    /* eslint-disable local/no-hardcoded-px -- optical effects: backdrop blur radii and a 1-device-pixel border, which must not scale with text */
+    /* eslint-disable local/no-hardcoded-px -- optical effect: 1-device-pixel hairline border must not scale with text */
     tooltipEl.style.cssText = `
       position: absolute; pointer-events: none; z-index: 9999;
-      background: ${isDarkMode ? "rgba(22, 22, 26, 0.90)" : "rgba(255, 255, 255, 0.88)"};
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background: ${isDarkMode ? "rgba(22, 22, 26, 0.96)" : "rgba(255, 255, 255, 0.96)"};
       border: 1px solid ${isDarkMode ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)"};
       border-radius: 0.5rem; padding: 0.5625rem 0.8125rem; font-size: 0.75rem; line-height: 1.5;
       font-family: var(--font-sans);

@@ -1044,7 +1044,7 @@ const {
   // Keep this in sync with the --table-row-height-* tokens (dense = 38px) so the
   // virtualizer's measured height matches the actual rendered row height.
   rowHeight: () => effectiveRowHeight.value ?? (props.compact ? 25 : props.dense ? 38 : 54),
-  overscan: props.overscan ?? 100,
+  overscan: props.overscan ?? 15,
   dynamicRowHeight: () => useDynamicRowHeight.value,
   includeExpansionRow: () => measuresExpandedRows.value,
   // A delegated scroller can contain a histogram or other content before this

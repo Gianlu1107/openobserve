@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import { computed, ref, watch } from "vue";
+import { computed, getCurrentScope, onScopeDispose, ref, watch } from "vue";
 import config from "@/aws-exports";
 import serviceStreamsApi, {
   type FieldAlias,
@@ -221,9 +221,23 @@ export function useMetricDrilldown(deps: UseMetricDrilldownDeps) {
     }
   };
 
+  let labelController: AbortController | null = null;
+
+  const abortLabelLookup = () => {
+    labelController?.abort();
+    labelController = null;
+  };
+
+  if (getCurrentScope()) {
+    onScopeDispose(abortLabelLookup);
+  }
+
   const offerServices = async (mine: number, label: string) => {
     const metric = deps.metric();
     if (!metric) return;
+    abortLabelLookup();
+    const ctrl = new AbortController();
+    labelController = ctrl;
     const { start_time, end_time } = deps.timeRange();
     try {
       const response: any = await metricsService.labelValues({
@@ -232,18 +246,22 @@ export function useMetricDrilldown(deps: UseMetricDrilldownDeps) {
         match: metric.name,
         start_time,
         end_time,
+        signal: ctrl.signal,
       });
-      if (mine !== generation) return;
+      if (mine !== generation || ctrl.signal.aborted) return;
       const values: string[] = [...(response?.data?.data ?? [])].sort().slice(0, SERVICE_VALUE_CAP);
       menu.value = { kind: "pickService", label, values };
     } catch (error: any) {
-      if (mine !== generation) return;
+      if (mine !== generation || ctrl.signal.aborted) return;
       menu.value = { kind: "error", message: messageOf(error) };
+    } finally {
+      if (labelController === ctrl) labelController = null;
     }
   };
 
   const open = async () => {
     if (availability.value !== "available") return;
+    abortLabelLookup();
     const mine = ++generation;
     pickedService = null;
     lastStep = open;

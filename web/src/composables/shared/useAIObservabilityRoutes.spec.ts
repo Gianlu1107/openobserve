@@ -22,7 +22,7 @@ import {
 } from "./useAIObservabilityRoutes";
 import { aiSectionAccess } from "./useOnlineEvalsGate";
 
-vi.mock("@/utils/zincutils", () => ({ routeGuard: vi.fn() }));
+vi.mock("@/utils/auth", () => ({ routeGuard: vi.fn() }));
 vi.mock("@/aws-exports", () => ({ default: { isEnterprise: "false", isCloud: "false" } }));
 
 describe("useAIObservabilityRouteChildren — online evaluations gate", () => {

@@ -247,8 +247,10 @@ const panelSchema = computed(() =>
   ),
 );
 
-// The dialog stamps an id and title onto what it adds, so it gets a copy.
-const dashboardPanel = computed(() => JSON.parse(JSON.stringify(panelSchema.value)));
+// The dialog stamps an id and title onto what it adds, so clone only when opened.
+const dashboardPanel = computed(() =>
+  dashboardOpen.value ? JSON.parse(JSON.stringify(panelSchema.value)) : panelSchema.value,
+);
 
 // usePanelDataLoader reads getTime() off these Dates as microseconds.
 const selectedTimeObj = computed(() => ({

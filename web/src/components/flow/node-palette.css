@@ -64,7 +64,10 @@
   color: var(--color-blue-800);
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--color-blue-50) 90%, transparent);
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .o2vf_node_input:hover {
   background: var(--color-blue-50);
@@ -80,7 +83,10 @@
   background: color-mix(in srgb, var(--color-success-50) 90%, transparent);
   box-shadow: var(--shadow-glow-sm-geom)
     color-mix(in srgb, var(--color-success-500) 10%, transparent);
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
   padding: 0.5rem 1rem;
 }
 .o2vf_node_output:hover {
@@ -97,7 +103,10 @@
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--color-amber-50) 90%, transparent);
   box-shadow: var(--shadow-glow-sm-geom) color-mix(in srgb, var(--color-amber-600) 10%, transparent);
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .o2vf_node_default:hover {
   background: var(--color-amber-50);
