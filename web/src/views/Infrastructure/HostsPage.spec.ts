@@ -1643,8 +1643,12 @@ describe("HostsPage", () => {
     it("marks each view's container as a tab panel named like its tab", async () => {
       wrapper = await mountPage();
       const panel = () => wrapper.find('[role="tabpanel"]');
-      const tabLabels = wrapper.findAll('[role="tab"]').map((tab) => tab.text());
+      const tabs = wrapper.findAll('[role="tab"]');
+      const tabLabels = tabs.map((tab) => tab.text());
       expect(tabLabels).toEqual(["Table", "Dependencies"]);
+      expect(wrapper.findComponent({ name: "OTabs" }).props("collapseLabels")).toBe(true);
+      expect(tabs.map((tab) => tab.attributes("aria-label"))).toEqual(["Table", "Dependencies"]);
+      expect(tabs.map((tab) => tab.attributes("title"))).toEqual(["Table", "Dependencies"]);
       expect(panel().attributes("aria-label")).toBe("Table");
       expect(panel().find('[data-test="hosts-table-stub"]').exists()).toBe(true);
       hostsListState.pageError.value = "boom";

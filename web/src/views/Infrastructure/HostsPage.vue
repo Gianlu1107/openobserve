@@ -504,16 +504,26 @@ const osToggleLabel = (slug: string) =>
 <template>
   <OPageLayout :title="t('menu.hosts')" icon="dns" bleed tabs-below>
     <template v-if="hostsState === 'detected'" #header-tabs>
-      <OTabs :model-value="view" align="left" data-test="hosts-view-tabs" @change="onViewChange">
+      <OTabs
+        :model-value="view"
+        align="left"
+        collapse-labels
+        data-test="hosts-view-tabs"
+        @change="onViewChange"
+      >
         <OTab
           name="table"
           :label="t('infra.hosts.viewTable')"
+          :title="t('infra.hosts.viewTable')"
+          :aria-label="t('infra.hosts.viewTable')"
           icon="table-chart"
           data-test="hosts-view-table"
         />
         <OTab
           name="dependencies"
           :label="t('infra.hosts.viewDependencies')"
+          :title="t('infra.hosts.viewDependencies')"
+          :aria-label="t('infra.hosts.viewDependencies')"
           icon="account-tree"
           data-test="hosts-view-dependencies"
         />
